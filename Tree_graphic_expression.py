@@ -165,4 +165,126 @@ def calculate_tree_positions(
     return positions, leaf_counter[0]
 
 
+# ---------------------------------------------------------
+# Visualización del árbol
+# ---------------------------------------------------------
+
+def plot_syntax_tree(
+    expression,
+    filename="syntax_tree.png",
+    font_size=9,
+    horizontal_spacing=None,
+    vertical_spacing=2.0
+):
+
+    # Convertir expresión en AST
+    syntax_tree = ast.parse(
+        expression,
+        mode="eval"
+    ).body
+
+    # Construir grafo
+    graph = nx.DiGraph()
+    labels = {}
+
+    root = build_graph(
+        syntax_tree,
+        graph,
+        labels,
+        [0]
+    )
+
+    # Calcular separación horizontal según las etiquetas
+    max_label_length = max(
+        len(str(label)) for label in labels.values()
+    )
+
+    if horizontal_spacing is None:
+
+        horizontal_spacing = max(
+            2.0,
+            max_label_length * 0.16 + 0.5
+        )
+
+    # Obtener posiciones sin cruces entre ramas
+    positions, leaf_count = calculate_tree_positions(
+        graph,
+        labels,
+        root,
+        horizontal_spacing=horizontal_spacing,
+        vertical_spacing=vertical_spacing
+    )
+
+    # Calcular dimensiones de la figura
+    max_depth = max(
+        -y / vertical_spacing
+        for x, y in positions.values()
+    )
+
+    figure_width = max(
+        12,
+        leaf_count * horizontal_spacing * 0.9
+    )
+
+    figure_height = max(
+        5,
+        (max_depth + 1) * vertical_spacing * 0.9
+    )
+
+    fig, ax = plt.subplots(
+        figsize=(figure_width, figure_height)
+    )
+
+    # Dibujar conexiones
+    nx.draw_networkx_edges(
+        graph,
+        positions,
+        ax=ax,
+        edge_color="black",
+        width=1.2,
+        arrows=False
+    )
+
+    # Dibujar nodos y etiquetas
+    nx.draw_networkx_labels(
+        graph,
+        positions,
+        labels=labels,
+        ax=ax,
+        font_size=font_size,
+        font_color="black",
+        font_weight="normal",
+        bbox=dict(
+            boxstyle="round,pad=0.35",
+            facecolor="white",
+            edgecolor="black",
+            linewidth=1.0
+        )
+    )
+
+    ax.set_axis_off()
+
+    plt.tight_layout()
+
+    plt.savefig(
+        filename,
+        dpi=300,
+        bbox_inches="tight",
+        facecolor="white"
+    )
+
+    plt.show()
+
+    plt.close(fig)
+
+
+expression = """
+convolution_mean(gp_subtract(Circle_Param(10.0,12.0,12.4),Circle_Param(5.0,12.43,14.58)))
+"""
+
+plot_syntax_tree(
+    expression,
+    filename="best_individual_tree.png",
+    font_size=24
+)
 
