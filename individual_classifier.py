@@ -47,3 +47,16 @@ if not images:
 if target_class not in range(10):
     raise ValueError("El dígito objetivo debe estar entre 0 y 9.")
 
+# ==========================================================
+# CARGAR IMAGEN
+# ==========================================================
+
+image_path = images[0]
+
+image = Image.open(image_path).convert("L")
+image = image.resize((28, 28))
+image = np.asarray(image, dtype=np.float32)
+
+# Preprocesamiento para KNN y MLP
+image_processed = preprocess_for_knn(image)
+
